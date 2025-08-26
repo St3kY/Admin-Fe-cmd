@@ -1,0 +1,52 @@
+	if Devs[v.UserId] then
+		opx("-",v.Name.." is in your server ("..Devs[v.UserId].." of CMD-X)")
+		RGBDev(v)
+	elseif Donors[v.UserId] then
+		opx("-",v.Name.." is in your server ("..Tier[Donors[v.UserId]].Tag..")")
+		colorName(v)
+	end
+end
+
+cmdp.PlayerAdded:Connect(function(v)
+	if Devs[v.UserId] then
+		opx("-",v.Name.." is in your server ("..Devs[v.UserId].." of CMD-X)")
+		RGBDev(v)
+	elseif Donors[v.UserId] then
+		opx("-",v.Name.." is in your server ("..Tier[Donors[v.UserId]].Tag..")")
+		colorName(v)
+	end
+end)
+-- End --------------------------------|
+output.Visible = true
+holder.Visible = true
+holder.Active = true
+
+local httpService = game:GetService('HttpService')
+local categories = game:HttpGet('https://catalog.roblox.com/v1/categories')
+local animationCategory = httpService:JSONDecode(categories).AvatarAnimations
+local subCategory = game:HttpGet('https://catalog.roblox.com/v1/subcategories')
+local emoteCategory = httpService:JSONDecode(subCategory).EmoteAnimations
+
+local cursor = ''
+
+while true do
+	local requestString = ('https://catalog.roblox.com/v1/search/items/details?Category=%s&Subcategory=%s&IncludeNotForSale=true&Limit=30&Cursor=%s'):format(
+		animationCategory, emoteCategory, cursor
+	)
+	local response = httpService:JSONDecode(game:HttpGet(requestString))
+	cursor = response.nextPageCursor
+	
+	for _, data in pairs(response.data) do
+		animationlist[data.name] = data.id
+	end
+
+	if not cursor then
+		break
+	end
+	task.wait()
+end
+
+if game:GetService("UserInputService").VREnabled then 
+	getParent = Parents[3]
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/CMD-X/CMD-X/master/projects/nexus_support.lua"))()
+end
